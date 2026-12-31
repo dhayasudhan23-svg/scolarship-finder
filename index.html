@@ -1,19 +1,36 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TN Scholarship Finder</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0b5d51">
-<style>:root{color-scheme:light dark}body{font:16px/1.6 system-ui,sans-serif;max-width:460px;margin:auto;padding:16px}label{display:block;margin:10px 0}select,button{font:inherit;width:100%;padding:10px}section{border:1px solid #888;border-radius:10px;padding:12px;margin:12px 0}</style></head><body>
-<button id="lang"></button><h1 id="h"></h1><div id="form"></div><div id="out" aria-live="polite"></div><p id="note"></p>
+<style>:root{color-scheme:light dark}body{font:16px/1.6 system-ui,sans-serif;max-width:460px;margin:auto;padding:16px}label{display:block;margin:10px 0}select,button{font:inherit;width:100%;padding:10px}section{border:1px solid #888;border-radius:10px;padding:12px;margin:12px 0}body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' fill='none' stroke='%230b8f7a' stroke-opacity='.22' stroke-width='2'%3E%3Cpath d='M40 8Q48 32 72 40Q48 48 40 72Q32 48 8 40Q32 32 40 8Z'/%3E%3Ccircle cx='40' cy='40' r='6'/%3E%3Ccircle cx='0' cy='0' r='10'/%3E%3Ccircle cx='80' cy='80' r='10'/%3E%3C/svg%3E")}section,#all{background:Canvas}#all{border-radius:10px;padding:12px}#all a{display:block;padding:6px 0}</style></head><body>
+<button id="lang"></button><h1 id="h"></h1><div id="form"></div><div id="out" aria-live="polite"></div><div id="all"><strong id="ah"></strong><a href="https://www.myscheme.gov.in" target="_blank" rel="noopener">myScheme (Central + State)</a><a href="https://scholarships.gov.in" target="_blank" rel="noopener">National Scholarship Portal</a><a href="https://umis.tn.gov.in" target="_blank" rel="noopener">UMIS (Tamil Nadu)</a><a href="https://tnadw.tn.gov.in/scholarships" target="_blank" rel="noopener">TN Adi Dravidar Welfare</a></div><p id="note"></p>
 <script>
 let ta=0;const $=i=>document.getElementById(i),L=a=>a[ta];
-const q={gender:[["Gender","பாலினம்"],[["f","Female","பெண்"],["m","Male","ஆண்"],["t","Transgender","திருநர்"]]],
+const YN=[["y","Yes","ஆம்"],["n","No","இல்லை"]];
+const q={rural:[["Do you study in a rural area?","கிராமப்புறத்தில் படிக்கிறீர்களா?"],YN],
+dis:[["Disability of 40% or more?","40% அல்லது அதற்கு மேல் மாற்றுத்திறன் உள்ளதா?"],YN],level:[["Class / course now","தற்போதைய வகுப்பு / படிப்பு"],[["c3","Class 3 to 5","3 முதல் 5ஆம் வகுப்பு"],["c6","Class 6 to 8","6 முதல் 8ஆம் வகுப்பு"],["c9","Class 9 or 10","9 அல்லது 10ஆம் வகுப்பு"],["sch","Class 11 or 12","11 அல்லது 12ஆம் வகுப்பு"],["dip","Diploma","டிப்ளமோ"],["ug","UG degree","இளநிலைப் பட்டம்"],["pg","PG degree","முதுநிலைப் பட்டம்"]]],
+merit:[["Class 12 marks above 80th percentile of your board?","12ஆம் வகுப்பில் உங்கள் வாரியத்தின் 80ஆம் சதமானத்திற்கு மேல் மதிப்பெண்ணா?"],[["y","Yes","ஆம்"],["n","No","இல்லை"]]],
+tech:[["Technical course at an AICTE-approved college?","AICTE அங்கீகரித்த கல்லூரியில் தொழில்நுட்பப் படிப்பா?"],[["y","Yes","ஆம்"],["n","No","இல்லை"]]],gender:[["Gender","பாலினம்"],[["f","Female","பெண்"],["m","Male","ஆண்"],["t","Transgender","திருநர்"]]],
 school:[["Classes 6 to 12 studied in","6 முதல் 12 வரை படித்த பள்ளி"],[["gov","Government school","அரசுப் பள்ளி"],["aided","Government-aided, Tamil medium","அரசு உதவிபெறும், தமிழ் வழி"],["other","Other","பிற"]]],
 cat:[["Community","சமூகப் பிரிவு"],[["sc","SC / ST / SCC","SC / ST / SCC"],["bc","BC / MBC / DNC","BC / MBC / DNC"],["oth","Other","பிற"]]],
-inc:[["Yearly family income","ஆண்டு குடும்ப வருமானம்"],[["low","Up to ₹2.5 lakh","₹2.5 லட்சம் வரை"],["high","Above ₹2.5 lakh","₹2.5 லட்சத்திற்கு மேல்"]]]};
-const school=a=>["gov","aided"].includes(a.school);
+inc:[["Yearly family income","ஆண்டு குடும்ப வருமானம்"],[["a","Up to ₹2.5 lakh","₹2.5 லட்சம் வரை"],["b","₹2.5 to 4.5 lakh","₹2.5 முதல் 4.5 லட்சம்"],["c","₹4.5 to 8 lakh","₹4.5 முதல் 8 லட்சம்"],["d","Above ₹8 lakh","₹8 லட்சத்திற்கு மேல்"]]]};
+const school=a=>["gov","aided"].includes(a.school)&&["dip","ug"].includes(a.level);
 const S=[
 {n:["Pudhumai Penn","புதுமைப் பெண்"],ok:a=>["f","t"].includes(a.gender)&&school(a),need:["gender","school"],w:["₹1,000 a month during higher education.","உயர்கல்வியின் போது மாதம் ₹1,000."],u:"https://tirupathur.nic.in/scheme/pudhumai-penn-scheme/"},
 {n:["Tamil Pudhalvan","தமிழ்ப் புதல்வன்"],ok:a=>["m","t"].includes(a.gender)&&school(a),need:["gender","school"],w:["₹1,000 a month during higher education.","உயர்கல்வியின் போது மாதம் ₹1,000."],u:"https://tirupathur.nic.in/scheme/pudhumai-penn-scheme/"},
-{n:["Post-Matric Scholarship (SC / ST / SCC)","போஸ்ட் மெட்ரிக் உதவித்தொகை (SC / ST / SCC)"],ok:a=>a.cat==="sc"&&a.inc==="low",need:["cat","inc"],w:["Help with fees and an academic allowance.","கட்டணம் மற்றும் கல்விப் படி உதவி."],u:"https://tnadw.tn.gov.in/scholarships/postmatric"},
-{n:["Post-Matric Scholarship (BC / MBC / DNC)","போஸ்ட் மெட்ரிக் உதவித்தொகை (BC / MBC / DNC)"],ok:a=>a.cat==="bc"&&a.inc==="low",need:["cat","inc"],w:["Help with study costs. Extra conditions depend on your course.","படிப்புச் செலவு உதவி. பாடப்பிரிவைப் பொறுத்து கூடுதல் நிபந்தனைகள் உண்டு."],u:"https://umis.tn.gov.in"}];
+{n:["Post-Matric Scholarship (SC / ST / SCC)","போஸ்ட் மெட்ரிக் உதவித்தொகை (SC / ST / SCC)"],ok:a=>a.cat==="sc"&&is(a,"sch","dip","ug","pg")&&a.inc==="a",need:["cat","inc"],w:["Help with fees and an academic allowance.","கட்டணம் மற்றும் கல்விப் படி உதவி."],u:"https://tnadw.tn.gov.in/scholarships/postmatric"},
+{n:["Post-Matric Scholarship (BC / MBC / DNC)","போஸ்ட் மெட்ரிக் உதவித்தொகை (BC / MBC / DNC)"],ok:a=>a.cat==="bc"&&is(a,"sch","dip","ug","pg")&&a.inc==="a",need:["cat","inc"],w:["Help with study costs. Extra conditions depend on your course.","படிப்புச் செலவு உதவி. பாடப்பிரிவைப் பொறுத்து கூடுதல் நிபந்தனைகள் உண்டு."],u:"https://umis.tn.gov.in"},
+{c:1,n:["Central Sector Scholarship (PM-USP)","மத்தியத் துறை உதவித்தொகை (PM-USP)"],ok:a=>["ug","pg"].includes(a.level)&&a.merit==="y"&&["a","b"].includes(a.inc),w:["Merit scholarship for regular degree students. Usually not allowed with another scholarship.","பட்டப்படிப்பு மாணவர்களுக்கான தகுதி உதவித்தொகை. பொதுவாக வேறு உதவித்தொகையுடன் பெற முடியாது."],u:"https://scholarships.gov.in"},
+{c:1,n:["AICTE Pragati (girls)","AICTE பிரகதி (மாணவிகள்)"],ok:a=>a.gender==="f"&&["dip","ug"].includes(a.level)&&a.tech==="y"&&["a","b","c"].includes(a.inc),w:["₹50,000 a year. Fresh applicants must be in first year, or second year by lateral entry.","ஆண்டுக்கு ₹50,000. புதிய விண்ணப்பதாரர்கள் முதலாம் ஆண்டு அல்லது லேட்டரல் என்ட்ரி மூலம் இரண்டாம் ஆண்டில் இருக்க வேண்டும்."],u:"https://scholarships.gov.in"}];
+const is=(a,...l)=>l.includes(a.level);
+const add=(c,en,tn,ok,w,wt,u="https://scholarships.gov.in")=>S.push({c,n:[en,tn],ok,w:[w,wt],u});
+const U="https://umis.tn.gov.in",T="https://tnadw.tn.gov.in/scholarships";
+add(1,"NMMS","தேசிய வருவாய் வழி மற்றும் திறன் உதவித்தொகை (NMMS)",a=>is(a,"c9","sch")&&["gov","aided"].includes(a.school)&&["a","b"].includes(a.inc),"₹12,000 a year. Only for students selected in the Class 8 exam. Income limit ₹3.5 lakh.","ஆண்டுக்கு ₹12,000. 8ஆம் வகுப்புத் தேர்வில் தேர்வானவர்களுக்கு மட்டும். வருமான வரம்பு ₹3.5 லட்சம்.");
+add(0,"TRUST exam scholarship","ஊரகத் திறனாய்வுத் தேர்வு (TRUST)",a=>is(a,"c9")&&a.rural==="y","Merit exam for rural students. Confirm amount and income rule with your school.","கிராமப்புற மாணவர்களுக்கான திறனாய்வுத் தேர்வு. தொகை, வருமான விதியைப் பள்ளியில் உறுதி செய்யவும்.","https://dge.tn.gov.in");
+add(1,"PM-YASASVI (Top Class Schools)","PM-YASASVI (சிறந்த பள்ளிகள்)",a=>is(a,"c9","sch")&&a.cat==="bc"&&a.inc==="a","Only at listed Top Class Schools: up to ₹75,000 (Classes 9–10) or ₹1.25 lakh (11–12) a year. For OBC, EBC, DNT.","பட்டியலிடப்பட்ட பள்ளிகளில் மட்டும்: ஆண்டுக்கு ₹75,000 வரை (9–10) அல்லது ₹1.25 லட்சம் வரை (11–12). OBC, EBC, DNT.");
+add(1,"SC / ST Pre-Matric","SC / ST ப்ரீ மெட்ரிக்",a=>is(a,"c9")&&a.cat==="sc"&&a.inc==="a","About ₹3,500 to ₹8,000 a year.","ஆண்டுக்கு சுமார் ₹3,500 முதல் ₹8,000.",T);
+add(0,"BC / MBC fee reimbursement","BC / MBC கட்டணத் திருப்பம்",a=>is(a,"sch")&&a.cat==="bc","Eligible exam and education fees. Income rules differ by community.","தகுதியான தேர்வு, கல்விக் கட்டணம். சமூகத்தைப் பொறுத்து வருமான விதி மாறும்.",U);
+add(0,"Girl Child Incentive","பெண் குழந்தைகள் ஊக்கத்தொகை",a=>is(a,"c3","c6")&&a.gender==="f"&&a.cat==="sc","Yearly incentive for SC/ST girls in Classes 3–8. Rules not verified; ask your school.","3–8ஆம் வகுப்பு SC/ST மாணவிகளுக்கு ஆண்டு ஊக்கத்தொகை. விதிகள் சரிபார்க்கப்படவில்லை; பள்ளியில் கேட்கவும்.",T);
+add(1,"Disability Pre-Matric","மாற்றுத்திறனாளி ப்ரீ மெட்ரிக்",a=>is(a,"c9")&&a.dis==="y"&&a.inc==="a","Support for Classes 9–10.","9–10ஆம் வகுப்புக்கான உதவி.");
+add(1,"Disability Post-Matric","மாற்றுத்திறனாளி போஸ்ட் மெட்ரிக்",a=>is(a,"sch","dip","ug","pg")&&a.dis==="y"&&a.inc==="a","Support from Class 11 to PG.","3ஆம் வகுப்பு முதல் முதுநிலை வரை உதவி.");
 const A={};
 function form(){
   $("lang").textContent=ta?"English":"தமிழ்";$("h").textContent=L(["TN Scholarship Finder","தமிழ்நாடு உதவித்தொகை தேடல்"]);
@@ -21,13 +38,16 @@ function form(){
   for(const k in q){const l=document.createElement("label"),s=document.createElement("select");l.textContent=L(q[k][0]);
     s.add(new Option(L(["Skip","தவிர்"]),""));q[k][1].forEach(o=>s.add(new Option(o[1+ta],o[0])));s.value=A[k]||"";
     s.onchange=()=>{A[k]=s.value;show()};l.append(s);$("form").append(l)}
-  $("note").textContent=L(["For college students from Tamil Nadu. Details checked online on 31 December 2026. The official office decides eligibility. Check the last date there. Your answers are not saved or sent.","தமிழ்நாட்டுக் கல்லூரி மாணவர்களுக்கு. விவரங்கள் 31 டிசம்பர் 2026 அன்று இணையத்தில் சரிபார்க்கப்பட்டன. தகுதியை அதிகாரப்பூர்வ அலுவலகமே முடிவு செய்யும். கடைசி தேதியை அங்கே பார்க்கவும். உங்கள் பதில்கள் சேமிக்கப்படுவதோ அனுப்பப்படுவதோ இல்லை."]);
+  $("note").textContent=L(["For Class 3 to PG students from Tamil Nadu. Details checked online on 31 December 2026. The official office decides eligibility. Check the last date there. Your answers are not saved or sent.","தமிழ்நாட்டின் 11ஆம் வகுப்பு முதல் முதுநிலை மாணவர்களுக்கு. விவரங்கள் 31 டிசம்பர் 2026 அன்று இணையத்தில் சரிபார்க்கப்பட்டன. தகுதியை அதிகாரப்பூர்வ அலுவலகமே முடிவு செய்யும். கடைசி தேதியை அங்கே பார்க்கவும். உங்கள் பதில்கள் சேமிக்கப்படுவதோ அனுப்பப்படுவதோ இல்லை."]);
+  $("ah").textContent=L(["More Central and State schemes (not a government app)","மேலும் மத்திய, மாநிலத் திட்டங்கள் (இது அரசுச் செயலி அல்ல)"]);
   show();
 }
 function show(){
   const hit=S.filter(s=>s.ok(A));$("out").innerHTML="";
   if(!hit.length){$("out").textContent=L(["No match yet. Answer more questions, or check the official portals.","இதுவரை பொருத்தம் இல்லை. மேலும் கேள்விகளுக்குப் பதிலளிக்கவும், அல்லது அதிகாரப்பூர்வ தளங்களைப் பார்க்கவும்."]);return}
-  hit.forEach(s=>{const c=document.createElement("section");c.innerHTML=`<strong>${L(s.n)}</strong><p>${L(["You may qualify.","நீங்கள் தகுதி பெறலாம்."])} ${L(s.w)}</p><a href="${s.u}" target="_blank" rel="noopener">${L(["Official page","அதிகாரப்பூர்வ பக்கம்"])}</a>`;$("out").append(c)});
+  [0,1].forEach(c=>{const h=document.createElement("h2");h.textContent=L(c?["Central schemes","மத்திய அரசுத் திட்டங்கள்"]:["State portal schemes","மாநிலத் தளத் திட்டங்கள்"]);$("out").append(h);
+  const g=hit.filter(s=>(s.c||0)===c);if(!g.length)$("out").append(L(["No match from the schemes in this app.","இந்தச் செயலியில் உள்ள திட்டங்களில் பொருத்தம் இல்லை."]));
+  g.forEach(s=>{const d=document.createElement("section");d.innerHTML=`<strong>${L(s.n)}</strong><p>${L(["You may qualify.","நீங்கள் தகுதி பெறலாம்."])} ${L(s.w)}</p><a href="${s.u}" target="_blank" rel="noopener">${L(["Official page","அதிகாரப்பூர்வ பக்கம்"])}</a>`;$("out").append(d)})});
 }
 $("lang").onclick=()=>{ta=1-ta;form()};form();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
